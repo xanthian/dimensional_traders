@@ -28,7 +28,7 @@
                     "fabricloader":  "\u003e=0.20.1",
                     "minecraft":  "~26.3",
                     "java":  "\u003e=25",
-                    "fabric-api":  "\u003e=0.169.0"
+                    "fabric-api":  "\u003e=0.166.0"
                 },
     "mixins":  [
                    "dimensional_traders.mixins.json"
