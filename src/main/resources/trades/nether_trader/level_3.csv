@@ -1,0 +1,7 @@
+# input: item paid; first amount: quantity paid; output: item received; second amount: quantity received; xp: villager XP per trade; stock: trades before restocking.
+input,amount,output,amount,xp,stock
+minecraft:emerald,1,minecraft:red_nether_bricks,12,4,4
+minecraft:emerald,2,minecraft:shroomlight,4,4,4
+minecraft:emerald,1,minecraft:polished_blackstone_bricks,16,4,4
+minecraft:emerald,2,minecraft:quartz_bricks,8,4,4
+minecraft:emerald,1,minecraft:smooth_basalt,16,4,4

@@ -1,0 +1,11 @@
+# input: item paid; first amount: quantity paid; output: item received; second amount: quantity received; xp: villager XP per trade; stock: trades before restocking.
+input,amount,output,amount,xp,stock
+minecraft:crimson_stem,16,minecraft:emerald,1,1,4
+minecraft:crimson_stem,8,minecraft:blackstone,16,1,4
+minecraft:warped_stem,8,minecraft:basalt,16,1,4
+minecraft:crimson_roots,16,minecraft:netherrack,32,1,4
+minecraft:warped_roots,16,minecraft:gravel,16,1,4
+minecraft:crimson_stem,4,minecraft:crimson_fungus,2,1,4
+minecraft:warped_stem,4,minecraft:warped_fungus,2,1,4
+minecraft:crimson_stem,4,minecraft:crimson_roots,8,1,4
+minecraft:warped_stem,4,minecraft:warped_roots,8,1,4

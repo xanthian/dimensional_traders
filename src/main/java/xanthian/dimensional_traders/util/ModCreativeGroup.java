@@ -1,33 +1,24 @@
 package xanthian.dimensional_traders.util;
 
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-
-import net.minecraft.block.Blocks;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import xanthian.dimensional_traders.Initialise;
 import xanthian.dimensional_traders.block.ModBlocks;
 
-public class ModCreativeGroup {
-
-    public static final ItemGroup ITEM_GROUP = Registry.register(Registries.ITEM_GROUP,
-            Identifier.of(Initialise.MOD_ID, "dimensional_traders"),
-
-            FabricItemGroup.builder()
-                    .displayName(Text.translatable("Dimensional Traders"))
+public final class ModCreativeGroup {
+    public static final CreativeModeTab ITEM_GROUP = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
+            Identifier.fromNamespaceAndPath(Initialise.MOD_ID, "dimensional_traders"), FabricCreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.dimensional_traders"))
                     .icon(() -> new ItemStack(Blocks.EMERALD_BLOCK))
-                    .entries((context, entries) -> {
-
-                        entries.add(ModBlocks.END_TRADER_STALL);
-                        entries.add(ModBlocks.NETHER_TRADER_STALL);
-                    })
-                    .build());
-
-    public static void registerItemGroup() {
-    }
+                    .displayItems((context, entries) -> {
+                        entries.accept(ModBlocks.END_TRADER_STALL);
+                        entries.accept(ModBlocks.NETHER_TRADER_STALL);
+                    }).build());
+    public static void registerItemGroup() {}
 }

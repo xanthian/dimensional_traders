@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:netherrack"
-    },
-    "E": {
-      "item": "minecraft:emerald"
-    },
-    "R": {
-      "item": "minecraft:cyan_carpet"
-    },
-    "T": {
-      "item": "minecraft:blackstone"
-    }
+    "B": "minecraft:netherrack",
+    "E": "minecraft:emerald",
+    "R": "minecraft:cyan_carpet",
+    "T": "minecraft:blackstone"
   },
   "pattern": [
     " R ",

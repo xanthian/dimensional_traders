@@ -1,104 +1,115 @@
 plugins {
-	id 'fabric-loom' version '1.7-SNAPSHOT'
-	id 'maven-publish'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
+    id 'maven-publish'
 }
-
 version = project.mod_version
 group = project.maven_group
-
-base {
-	archivesName = project.archives_base_name
-}
-
-repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
-}
-
+base { archivesName = project.archives_base_name }
+repositories { mavenCentral() }
 loom {
     runs {
-		// This adds a new gradle task that runs the datagen API: "gradlew runDatagen"
-		datagen {
-			inherit server
-			name "Data Generation"
-			vmArg "-Dfabric-api.datagen"
-			vmArg "-Dfabric-api.datagen.output-dir=${file("src/main/generated")}"
-			vmArg "-Dfabric-api.datagen.modid=dimensional_traders"
- 
-			runDir "build/datagen"
-		}
-	}
+        datagen {
+            inherit server
+            name 'Data Generation'
+            vmArg '-Dfabric-api.datagen'
+            vmArg "-Dfabric-api.datagen.output-dir=${file('src/main/generated')}"
+            vmArg '-Dfabric-api.datagen.modid=dimensional_traders'
+            runDir 'build/datagen'
+        }
+    }
 }
+sourceSets.main.resources.srcDir 'src/main/generated'
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+def modVersion = project.version.toString()
+def licenseFileName = "LICENSE_${base.archivesName.get()}".toString()
+processResources {
+    inputs.property 'version', modVersion
+    filesMatching('fabric.mod.json') { expand version: modVersion }
+}
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+jar { from('LICENSE') { rename { licenseFileName } } }
+publishing { publications { mavenJava(MavenPublication) { from components.java } } }
 
-// Add the generated resources to the main source set
-sourceSets {
-	main {
-		resources {
-			srcDirs += [
-					'src/main/generated'
-			]
-		}
-	}
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'dimensional_traders_test'
+        enableGameTests = true
+        enableClientGameTests = true
+    }
 }
 dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    testImplementation platform('org.junit:junit-bom:5.14.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform() }
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-	
-	// Uncomment the following line to enable the deprecated Fabric API modules. 
-	// These are included in the Fabric API production distribution and allow you to update your mod to the latest modules at a later more convenient time.
+tasks.register('verifyBranding') {
+    dependsOn tasks.jar
+    doLast {
+        def archive = new java.util.zip.ZipFile(tasks.jar.archiveFile.get().asFile)
+        try {
+            fileTree('src/main/resources/assets').matching { include '**/*.png', '**/*.png.mcmeta' }.each { asset ->
+                def path = file('src/main/resources').toPath().relativize(asset.toPath()).toString().replace('\\', '/')
+                def entry = archive.getEntry(path)
+                if (entry == null || !Arrays.equals(asset.bytes, archive.getInputStream(entry).bytes)) {
+                    throw new GradleException("Missing or altered artwork in mod jar: ${path}")
+                }
+            }
+            def metadata = new groovy.json.JsonSlurper().parse(archive.getInputStream(archive.getEntry('fabric.mod.json')))
+            if (metadata.icon != 'assets/dimensional_traders/icon.png' || archive.getEntry(metadata.icon) == null) {
+                throw new GradleException('Mod icon metadata must reference the preserved icon')
+            }
+        } finally { archive.close() }
+    }
+}
+tasks.check.dependsOn tasks.verifyBranding
 
-	// modImplementation "net.fabricmc.fabric-api:fabric-api-deprecated:${project.fabric_version}"
+// Optional real multiplayer regression test; runs separately from the normal build.
+loom.runs {
+    csvSyncServer {
+        inherit server
+        source sourceSets.gametest
+        runDir 'build/run/csvSyncServer'
+        vmArg '-Ddimensional_traders.csvSyncServer=true'
+        programArg 'nogui'
+    }
 }
 
-processResources {
-	inputs.property "version", project.version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version
-	}
+tasks.named('runCsvSyncServer') {
+    doFirst {
+        def testRoot = file('build/run/csvSyncServer')
+        testRoot.mkdirs()
+        new File(testRoot, 'server.properties').text = '''server-ip=127.0.0.1
+server-port=25575
+online-mode=false
+white-list=false
+enforce-whitelist=false
+level-name=csv-sync-test
+spawn-protection=0
+view-distance=3
+simulation-distance=3
+difficulty=peaceful
+max-players=1
+'''
+        ['nether': 'minecraft:emerald,3,minecraft:stone,7', 'end': 'minecraft:emerald,4,minecraft:obsidian,2'].each { name, trade ->
+            def csv = new File(testRoot, "config/dimensional_traders/trades/${name}_trader/level_1.csv")
+            csv.parentFile.mkdirs()
+            csv.text = "input,amount,output,amount\n${trade}\n"
+        }
+    }
 }
 
-tasks.withType(JavaCompile).configureEach {
-	it.options.release =21
-}
-
-java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_17
-}
-
-jar {
-	from("LICENSE") {
-		rename { "${it}_${project.base.archivesName.get()}"}
-	}
-}
-
-// configure the maven publication
-publishing {
-	publications {
-		mavenJava(MavenPublication) {
-			from components.java
-		}
-	}
-
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
-	}
+if (project.hasProperty('hatTest')) {
+    loom.runs.clientGameTest.vmArg '-Ddimensional_traders.hatTest=true'
 }

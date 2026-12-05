@@ -1,4 +1,9 @@
 {
   "block.dimensional_traders.end_trader_stall": "End Trading Stall",
-  "block.dimensional_traders.nether_trader_stall": "Nether Trading Stall"
+  "block.dimensional_traders.nether_trader_stall": "Nether Trading Stall",
+  "entity.dimensional_traders.villager.end_trader": "End Trader",
+  "entity.dimensional_traders.villager.nether_trader": "Nether Trader",
+  "itemGroup.dimensional_traders": "Dimensional Traders",
+  "message.dimensional_traders.visit_end": "Visit the End before trading with this villager.",
+  "message.dimensional_traders.visit_nether": "Visit the Nether before trading with this villager."
 }

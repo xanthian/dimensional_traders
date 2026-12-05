@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dimensional_traders:item/end_trader_stall"
+  }
+}

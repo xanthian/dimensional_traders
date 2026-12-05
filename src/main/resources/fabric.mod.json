@@ -1,24 +1,36 @@
 {
-	"schemaVersion": 1,
-	"id": "dimensional_traders",
-	"version": "${version}",
-	"name": "dimensional_traders",
-	"description": "A brave new villager returns from his travels to the Nether, with new wares to peddle (for a price)",
-	"authors": ["Xanthian"],
-	"contact": {
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "MIT",
-	"icon": "assets/dimensional_traders/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": ["xanthian.dimensional_traders.Initialise"],
-		"fabric-datagen": ["xanthian.dimensional_traders.DataGenerator"]
-	},
-	"depends": {
-		"fabricloader": ">=0.15.0",
-		"minecraft": ">=1.21",
-		"java": ">=21",
-		"fabric-api": "*"
-	}
+    "schemaVersion":  1,
+    "id":  "dimensional_traders",
+    "version":  "${version}",
+    "name":  "Dimensional Traders",
+    "description":  "Two dimensional villager professions supplying Nether and End building materials, with editable CSV trades.",
+    "authors":  [
+                    "Xanthian"
+                ],
+    "contact":  {
+
+                },
+    "license":  "MIT",
+    "icon":  "assets/dimensional_traders/icon.png",
+    "environment":  "*",
+    "entrypoints":  {
+                        "main":  [
+                                     "xanthian.dimensional_traders.Initialise"
+                                 ],
+                        "fabric-datagen":  [
+                                               "xanthian.dimensional_traders.DataGenerator"
+                                           ],
+                        "client":  [
+                                       "xanthian.dimensional_traders.client.RoundedHatBrim"
+                                   ]
+                    },
+    "depends":  {
+                    "fabricloader":  "\u003e=0.20.1",
+                    "minecraft":  "~26.3",
+                    "java":  "\u003e=25",
+                    "fabric-api":  "\u003e=0.169.0"
+                },
+    "mixins":  [
+                   "dimensional_traders.mixins.json"
+               ]
 }

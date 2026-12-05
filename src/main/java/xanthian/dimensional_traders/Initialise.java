@@ -16,5 +16,6 @@ public class Initialise implements ModInitializer {
 		ModBlocks.registerBlocks();
 		ModVillagers.registerTrades();
 		ModCreativeGroup.registerItemGroup();
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(server -> xanthian.dimensional_traders.config.TradeConfig.load());
 	}
 }

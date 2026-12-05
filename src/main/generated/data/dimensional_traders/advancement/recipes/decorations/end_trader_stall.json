@@ -1,27 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_base_block": {
+    "has_material": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:end_stone"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_the_recipe": {
-      "conditions": {
-        "recipe": "minecraft:end_trader_stall"
-      },
-      "trigger": "minecraft:recipe_unlocked"
-    },
-    "has_top_slab": {
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:obsidian"
+            "items": "#dimensional_traders:end_stall_materials"
           }
         ]
       },
@@ -30,14 +14,12 @@
   },
   "requirements": [
     [
-      "has_the_recipe",
-      "has_base_block",
-      "has_top_slab"
+      "has_material"
     ]
   ],
   "rewards": {
     "recipes": [
-      "minecraft:end_trader_stall"
+      "dimensional_traders:end_trader_stall"
     ]
   }
 }
